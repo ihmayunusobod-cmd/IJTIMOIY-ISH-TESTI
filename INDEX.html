@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ijtimoiy ish — 80 ta test platformasi</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f3d5e;
+      --primary-2: #1e5b85;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --yellow-bg: #fef08a;
+      --yellow-bd: #eab308;
+      --light-green-bg: #bbf7d0;
+      --light-green-bd: #22c55e;
+      --gold-bg: linear-gradient(135deg, #fde047, #f59e0b);
+      --gold-bd: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15,61,94,0.2);
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary-2); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .btn-dark-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 24px rgba(15,23,42,0.05);
+      margin-bottom: 18px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .section-tag { background: #e0f2fe; color: #0369a1; margin-bottom: 10px; }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-2), #0ea5e9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .q-title { font-size: 1.15rem; font-weight: 700; margin: 6px 0 16px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: left;
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 500;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--primary-2); background: #f0f9ff; }
+    .opt:disabled { cursor: default; opacity: 1; }
+    .opt.correct { background: var(--green-bg); border-color: var(--green); color: #14532d; font-weight: 700; }
+    .opt.wrong { background: var(--red-bg); border-color: var(--red); color: #7f1d1d; font-weight: 700; }
+    .opt.reveal-correct { background: var(--blue-bg); border-color: var(--blue); color: #1e3a8a; font-weight: 700; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-bg); color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: var(--red-bg); color: #7f1d1d; border-left: 4px solid var(--red); }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tier-box {
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      border: 2px solid transparent;
+      margin-bottom: 18px;
+    }
+    .tier-red { background: var(--red-bg); border-color: var(--red); color: #7f1d1d; }
+    .tier-yellow { background: var(--yellow-bg); border-color: var(--yellow-bd); color: #713f12; }
+    .tier-lightgreen { background: var(--light-green-bg); border-color: var(--light-green-bd); color: #14532d; }
+    .tier-gold { background: var(--gold-bg); border-color: var(--gold-bd); color: #451a03; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+    .pill-yellow { background: var(--yellow-bg); color: #854d0e; border: 1px solid var(--yellow-bd); }
+    .pill-lightgreen { background: var(--light-green-bg); color: #166534; border: 1px solid var(--light-green-bd); }
+    .pill-gold { background: var(--gold-bg); color: #451a03; border: 1px solid var(--gold-bd); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .qr-wrap { display: flex; justify-content: center; margin: 14px 0; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .hidden { display: none; }
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Ijtimoiy ish — 80 ta test platformasi</div>
+    <div class="top-actions no-print">
+      <button class="btn-outline" onclick="openQrModal()">QR kod (ko‘pchilik uchun)</button>
+      <button class="btn-light" onclick="showLeaderboardView()">Natijalar jadvali</button>
+      <button class="btn-success" onclick="downloadCSV()">CSV yuklash</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card">
+      <span class="badge section-tag">Majburiy ro‘yxatdan o‘tish</span>
+      <h1 style="margin: 4px 0 8px;">Testni boshlashdan oldin ismingizni kiriting</h1>
+      <p class="muted">
+        Savollar har safar aralashtirilib (aylanib) keladi. To‘g‘ri javob — <strong>Yashil</strong>, xato javob — <strong>Qizil</strong> va to‘g‘ri javob <strong>Ko‘k</strong> fonda ko‘rsatiladi.
+      </p>
+
+      <form id="startForm" onsubmit="startQuiz(event)">
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label for="empName">Xodimning F.I.Sh / Ismi *</label>
+            <input id="empName" type="text" required placeholder="Masalan: Karimova Nilufar" />
+          </div>
+          <div>
+            <label for="empDept">Bo‘lim / Hudud (ixtiyoriy)</label>
+            <input id="empDept" type="text" placeholder="Masalan: Yunusobod / Inson markazi" />
+          </div>
+          <div>
+            <label for="qCount">Savollar soni</label>
+            <select id="qCount">
+              <option value="80" selected>80 ta (to‘liq test)</option>
+              <option value="40">40 ta (qisqartirilgan)</option>
+              <option value="20">20 ta (tezkor)</option>
+              <option value="10">10 ta (mashq)</option>
+            </select>
+          </div>
+          <div>
+            <label for="shuffleOpts">Variantlar tartibi</label>
+            <select id="shuffleOpts">
+              <option value="yes" selected>Har savolda aralashtirilsin</option>
+              <option value="no">Asl tartibda (A, B, C, D)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" class="btn-primary">Testni boshlash</button>
+          <button type="button" class="btn-dark-outline" onclick="openQrModal()">QR kodni ko‘rsatish</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quizScreen" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span class="badge section-tag" id="qSection">Bo‘lim</span>
+          <strong id="activeEmpLabel" style="margin-left:8px;"></strong>
+        </div>
+        <div class="muted" id="qCounter">Savol 1 / 80</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="q-title" id="qText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div class="nav-row no-print">
+        <button class="btn-dark-outline" id="prevBtn" onclick="prevQuestion()">Oldingi</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">Keyingi</button>
+          <button class="btn-success hidden" id="finishBtn" onclick="finishQuiz()">Yakunlash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card hidden">
+      <div id="tierBox" class="tier-box"></div>
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card" style="margin:0; padding:16px;">
+          <div class="muted">Xodim</div>
+          <div id="resName" style="font-size:1.15rem; font-weight:700;"></div>
+        </div>
+        <div class="card" style="margin:0; padding:16px;">
+          <div class="muted">Natija</div>
+          <div id="resScore" style="font-size:1.15rem; font-weight:700;"></div>
+        </div>
+      </div>
+      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn-success" onclick="downloadCSV()">Natijalarni CSV yuklash</button>
+        <button class="btn-primary" onclick="downloadJSON()">JSON yuklash</button>
+        <button class="btn-dark-outline" onclick="window.print()">Chop etish / PDF</button>
+        <button class="btn-dark-outline" onclick="resetToStart()">Yangi xodim kirishi</button>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD SCREEN -->
+    <section id="leaderboardScreen" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Xodimlar natijalari jadvali</h2>
+          <div class="muted">Shkalalar: &lt;60% Yomon (Qizil) · 60–80% O‘rta (Sariq) · &gt;80% Yaxshi (Och yashil) · 100% Oltin</div>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-success" onclick="downloadCSV()">CSV yuklash</button>
+          <button class="btn-dark-outline" onclick="clearResults()">Tarixni tozalash</button>
+          <button class="btn-primary" onclick="resetToStart()">Testga qaytish</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Xodim</th>
+              <th>Bo‘lim</th>
+              <th>To‘g‘ri / Jami</th>
+              <th>Foiz</th>
+              <th>Rang / Holat</th>
+              <th>Sana</th>
+            </tr>
+          </thead>
+          <tbody id="leaderBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR MODAL -->
+  <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this)closeQrModal()">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">Bir vaqtda ko‘pchilik kirishi uchun QR kod</h3>
+      <p class="muted" style="margin:0 0 10px;">
+        Telefonlardan kirish uchun HTML faylni joylashtirgan havolangizni kiriting (mahalliy <code>file://</code> manzil telefonda ochilmaydi).
+      </p>
+      <input id="qrUrlInput" type="text" oninput="renderQR()" placeholder="https://example.com/test.html" />
+      <div class="qr-wrap">
+        <canvas id="qrCanvas" width="220" height="220"></canvas>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn-dark-outline" onclick="downloadQR()">QR rasmni yuklash</button>
+        <button class="btn-primary" onclick="closeQrModal()">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [{"id": 1, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "3×3 xatar matritsasida ehtimollik 3 va oqibat 2 bo‘lsa, yakuniy ball qanday hisoblanadi?", "options": {"A": "3 + 2 = 5", "B": "3 × 2 = 6", "C": "(3 + 2) / 2 = 2,5", "D": "3² - 2 = 7"}, "ans": "B", "note": "Ko‘paytma 3×2=6 (yuqori daraja)."}, {"id": 2, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Xatar darajasini aniqlashda qaysi omillar majburiy ko‘rib chiqiladi?", "options": {"A": "Faqat mijozning yoshi va daromadi", "B": "Og‘irlik, ehtimollik, yaqinlik va himoya omili kuchi", "C": "Faqat mahalla raisining xulosasi", "D": "Faqat sud qarori mavjudligi"}, "ans": "B", "note": "Matritsa va kontekst omillari birgalikda baholanadi."}, {"id": 3, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "3 pog‘onali xatar shkalasi (past, o‘rta, yuqori) nima uchun afzal ko‘riladi?", "options": {"A": "Chunki u sud ekspertizasi o‘rnini bosadi", "B": "Amaliy soddalik va baholovchilararo izchillik uchun", "C": "Chunki u faqat psixiatrik tashxis qo‘yadi", "D": "Chunki u hujjatlashtirishni talab qilmaydi"}, "ans": "B", "note": "Baholovchilararo kelishuv (inter-rater reliability) yuqori bo‘ladi."}, {"id": 4, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Oqibat og‘irligi qaysi to‘rt o‘lchov bo‘yicha baholanadi?", "options": {"A": "Ehtimollik, muddat, manba, himoya", "B": "Og‘irlik, davomiylik, tiklanish, tashqi yordam zarurati", "C": "Yosh, sog‘liq, daromad, ijtimoiy holat", "D": "Xavfsizlik, sog‘liq, ta’lim, uy-joy"}, "ans": "B", "note": "Oqibatning ichki 4 o‘lchovi."}, {"id": 5, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "To‘rt o‘lchovdan uchtasi «jiddiy» pog‘onada, «og‘irlik» esa 3-pog‘onada bo‘lsa, oqibatga necha ball qo‘yiladi?", "options": {"A": "2 ball (ko‘pchilik qoidasi)", "B": "3 ball («og‘irlik» 3-pog‘onada bo‘lsa)", "C": "2,5 ball (o‘rtacha)", "D": "1 ball qo‘shilib ehtimollik oshiriladi"}, "ans": "B", "note": "Oqibat balli og‘irlik o‘lchovining o‘z pog‘onasiga mos."}, {"id": 6, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Ehtimollik 3, oqibat 1 bo‘lgan holat matritsa bo‘yicha qaysi darajaga tushadi?", "options": {"A": "4 ball — o‘rta", "B": "3 ball — yuqori", "C": "3 ball — o‘rta", "D": "3 ball — past"}, "ans": "C", "note": "3×1=3, o‘rta daraja."}, {"id": 7, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "5×7 integratsiya matritsasi qanday tuzilgan?", "options": {"A": "7 yo‘nalish va 5 xatar darajasi (35 katak)", "B": "5 ekologik tizim va 7 yo‘nalish (35 katak)", "C": "7 xatar guruhi va 5 yo‘nalish (35 katak)", "D": "5 xatar guruhi va 7 yo‘nalish (35 katak)"}, "ans": "D", "note": "5 qator × 7 ustun = 35 katak."}, {"id": 8, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Baholash shkalalarining metodik maqomi qanday?", "options": {"A": "Validatsiya qilingan psixometrik test", "B": "Sud tomonidan tasdiqlangan yagona dalil", "C": "Metodik yo‘naltiruvchi vosita", "D": "Tibbiy retsept o‘rnini bosuvchi hujjat"}, "ans": "C", "note": "Shkalalar qaror qabul qilishga yo‘naltiradi."}, {"id": 9, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Xatar darajasi oshgan sari nazorat va himoya nazorati qanday o‘zgaradi?", "options": {"A": "Kamaytiriladi va ixtiyoriy qilinadi", "B": "Bosqichma-bosqich kuchaytiriladi", "C": "O‘zgarmaydi", "D": "Faqat yil oxirida tekshiriladi"}, "ans": "B", "note": "Yuqori xatarda superviziyalar va himoya choralari ortadi."}, {"id": 10, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "O‘rta xatarli vaziyat (qisman himoya mavjud) xizmat rejasida qanday o‘rin tutadi?", "options": {"A": "E’tiborsiz qoldiriladi", "B": "Ustuvor vazifa sifatida rejalashtiriladi", "C": "Darhol arxivlanadi", "D": "Faqat telefon orqali kuzatiladi"}, "ans": "B", "note": "Real xavf + qisman himoya rejalı aralashuvni talab qiladi."}, {"id": 11, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Xatar baholash varaqasida nimalar aniq ko‘rsatilishi shart?", "options": {"A": "Faqat taxminiy taassurotlar", "B": "Dalillar, sohalar va triaj maqomi", "C": "Faqat qo‘shnilarning gapi", "D": "Faqat xodimning shaxsiy fikri"}, "ans": "B", "note": "Hujjatlashtirish dalil va triajga asoslanadi."}, {"id": 12, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Ehtimollik 1, oqibat 2 bo‘lsa, birlamchi xatar ko‘rsatkichi qanday?", "options": {"A": "2 ball (past/boshlang‘ich)", "B": "6 ball (yuqori)", "C": "9 ball (kritik)", "D": "5 ball (shoshilinch)"}, "ans": "A", "note": "1×2=2 ball."}, {"id": 13, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Tarmoq tahlilida past FS va yuqori PS qanday rolni bildiradi?", "options": {"A": "Yetakchi tashabbuskor rol", "B": "Reaktiv (oqibat) rol", "C": "Mustaqil kuzatuvchi rol", "D": "Rasmiy nazoratchi rol"}, "ans": "B", "note": "Past FS / yuqori PS reaktiv bog‘liqlikni ko‘rsatadi."}, {"id": 14, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Matritsa va guruh baholari o‘rtasidagi tafovutni bartaraf etishda nima muhim?", "options": {"A": "Eng baland ovozli a’zo fikrini qabul qilish", "B": "Dalillarga qaytish va kelishuv protokolini qo‘llash", "C": "Baholashni bekor qilish", "D": "Faqat bitta ballni o‘chirish"}, "ans": "B", "note": "4 bosqichli kelishuv/tahlil protokoli qo‘llanadi."}, {"id": 15, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Xatar matritsasida «yaqinlik» (proximity) nimani anglatadi?", "options": {"A": "Xodimning yashash manzilini", "B": "Xavfning yuzaga kelish vaqt jihatidan yaqinligini", "C": "Maktabgacha masofani", "D": "Oiladagi qarindoshlar sonini"}, "ans": "B", "note": "Yaqinlik xavfning qanchalik tez sodir bo‘lishini ko‘rsatadi."}, {"id": 16, "section": "I bo‘lim. Xatar matritsasi, o‘lchovlar va ball hisoblash", "q": "Qaysi holatda favqulodda professional aralashuv darhol boshlanadi?", "options": {"A": "Maktab formasi yetishmaganda", "B": "O‘ziga yoki o‘zgalarga bevosita zarar yetkazish tahdidida", "C": "Uy vazifasi kechikkanda", "D": "Ijtimoiy nafaqa kechikkanida"}, "ans": "B", "note": "Hayot/salomatlikka bevosita tahdid shoshilinch chora talab qiladi."}, {"id": 17, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Bolaga eng to‘g‘ridan-to‘g‘ri ta’sir qilgani uchun xavfsizlik birinchi navbatda qaysi guruhda tekshiriladi?", "options": {"A": "Ijtimoiy-iqtisodiy xatarlar", "B": "Tashqi xatarlar", "C": "Jamiyatga adaptatsiya xatarlari", "D": "Oilaviy xatarlar"}, "ans": "D", "note": "Oila muhiti birlamchi bevosita ta’sir ko‘rsatadi."}, {"id": 18, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "2 yoshli qiz emlashdan ortda, ehtimollik 2, oqibat 2. Yakuniy daraja qanday?", "options": {"A": "Yuqori — 4 (o‘rta) + 0–5 yosh zaiflik qoidasi (+1)", "B": "O‘rta — 2×2=4, tuzatishsiz", "C": "Yuqori — triaj «shoshilinch» bo‘lgani uchun", "D": "Past — keyinroq o‘tkazish mumkin"}, "ans": "A", "note": "0–5 yosh zaiflik tuzatishi darajani 1 pog‘ona oshiradi."}, {"id": 19, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "8 yoshli Jasur hovlida to‘siq yo‘qligi sabab bir marta yo‘lga chiqib ketgan. To‘g‘ri baho qaysi?", "options": {"A": "Ehtimollik 2, oqibat 3 — 6, yuqori", "B": "Ehtimollik 3, oqibat 3 — 9, yuqori", "C": "Ehtimollik 2, oqibat 2 — 4, o‘rta", "D": "Ehtimollik 1, oqibat 3 — 3, o‘rta"}, "ans": "A", "note": "2×3=6, yuqori daraja."}, {"id": 20, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "0–5 yoshdagi bolalarda zaiflik tuzatishining asosiy sababi nima?", "options": {"A": "Maktab imtihonlari yaqinligi", "B": "Mustaqil o‘zini himoya qila olmaslik va parvarishga bog‘liqlik", "C": "Sport to‘garaklariga qatnashmaslik", "D": "Telefon ishlatmaslik"}, "ans": "B", "note": "Kichik yoshda biologik va ijtimoiy qaramlik yuqori."}, {"id": 21, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Nazoratsizlik (neglect) belgilarini baholashda nimaga e’tibor qaratiladi?", "options": {"A": "Faqat ota-onaning nutqiga", "B": "Muntazam oziqlantirish, gigiyena, tibbiy parvarish va nazoratga", "C": "Faqat bayram liboslariga", "D": "Faqat qo‘shnilarning taxminiga"}, "ans": "B", "note": "Amaliy parvarish ko‘rsatkichlari tekshiriladi."}, {"id": 22, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Bolani oiladan vaqtincha ajratish qarori qanday tamoyilga asoslanadi?", "options": {"A": "Ma’muriy qulaylikka", "B": "Bolaning eng ustun manfaati va bevosita xavfsizligiga", "C": "Ota-onaning iltimosiga ko‘ra har doim", "D": "Statistikani to‘ldirishga"}, "ans": "B", "note": "Xavfsizlik ustuvor, iloji boricha kam cheklovchi chora tanlanadi."}, {"id": 23, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "O‘smirning maktabga bormasligi aniqlanganda birinchi qadam nima?", "options": {"A": "Darhol hujjatni yopish", "B": "Sababni (xavfsizlik, zo‘ravonlik, salomatlik, oila) aniqlash", "C": "Faqat jarima yozish", "D": "Ota-onani kamsitish"}, "ans": "B", "note": "Sabab aniqlanmay turib samarali reja tuzib bo‘lmaydi."}, {"id": 24, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Himoya orderi berilgan oilada xavfsizlikni tekshirishda nima muhim?", "options": {"A": "Faqat hujjat rasmiylashtirilganini bilish", "B": "Cheklovlarning amalda bajarilishi va bolaning ruhiy holati", "C": "Qo‘shnilardan so‘ramaslik", "D": "Tekshiruvni 1 yildan keyinga qoldirish"}, "ans": "B", "note": "Amaliy ijro va xavfsizlik monitoringi zarur."}, {"id": 25, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Maktabgacha yoshdagi bolada takroriy ko‘karishlar qanday baholanadi?", "options": {"A": "Oddiy o‘yin oqibati deb o‘tkaziladi", "B": "Jismoniy zo‘ravonlik xatari sifatida tekshiriladi", "C": "E’tiborsiz qoldiriladi", "D": "Faqat rasm chizish bilan cheklanadi"}, "ans": "B", "note": "Joylashuvi va tushuntirish mosligi tekshiriladi."}, {"id": 26, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "«Person-in-Environment» (Shaxs-muhitda) yondashuvi nimani o‘rganadi?", "options": {"A": "Faqat irsiy genlarni", "B": "Shaxs va uning ijtimoiy-ekologik muhiti o‘rtasidagi moslik/nomuvofiqlikni", "C": "Faqat iqtisodiy indekslarni", "D": "Faqat arxiv hujjatlarini"}, "ans": "B", "note": "Muammo shaxs va muhit kesishmasida ko‘riladi."}, {"id": 27, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Bola ishtirokidagi suhbatda yoshga mos til qanday qo‘llanadi?", "options": {"A": "Murakkab yuridik atamalar bilan", "B": "Oddiy, tushunarli va bosimsiz so‘zlar bilan", "C": "Tergovchi ohangida", "D": "Kattalar oldida majburlab"}, "ans": "B", "note": "Bolaning tushunishi va xavfsizligi birlamchi."}, {"id": 28, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Oila ichidagi zo‘ravonlikda bolaning «jim turishi» nimani anglatishi mumkin?", "options": {"A": "Muammo yo‘qligini", "B": "Qo‘rquv, sadoqat yoki qayta travmalanishdan himoyani", "C": "Barcha savollarga tayyorligini", "D": "To‘liq sog‘lomligini"}, "ans": "B", "note": "Sukut dalil emas, ehtiyotkorlik signali."}, {"id": 29, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Kichik yoshdagi bolada uy sharoitida zaharlanish xavfini kamaytirishga nima kiradi?", "options": {"A": "Kimyoviy moddalarni past javonda saqlash", "B": "Xavfli moddalarni qulflangan/baland joyga olish va nazorat", "C": "Tekshiruv o‘tkazmaslik", "D": "Faqat broshyura berish"}, "ans": "B", "note": "Muhitni xavfsizlashtirish (environmental control)."}, {"id": 30, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Oilaviy xatarlarni baholashda qaysi jihat alohida e’tiborga olinadi?", "options": {"A": "Ota-onaning qaramlik holati va parvarish qobiliyati", "B": "Avtomobil markasi", "C": "Bayram dasturxonlari", "D": "Ijtimoiy tarmoqdagi obunachilar"}, "ans": "A", "note": "Parvarish qobiliyatiga ta’sir etuvchi omillar muhim."}, {"id": 31, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Bolani yo‘naltirishda (referral) idoralararo hamkorlik nimani beradi?", "options": {"A": "Javobgarlikni tarqatib yuborishni", "B": "Tibbiyot, ta’lim va ichki ishlar choralarini muvofiqlashtirishni", "C": "Hujjatlar sonini ko‘paytirishni", "D": "Maxfiylikni bekor qilishni"}, "ans": "B", "note": "Yagona himoya zanjirini ta’minlaydi."}, {"id": 32, "section": "II bo‘lim. Bolalar himoyasi, zaiflik tuzatishlari va amaliy keys-mashqlar", "q": "Qaysi holatda himoya omili xatar darajasini pasaytiradi?", "options": {"A": "Har qanday kuchli tomon", "B": "Kamida ikkita qisman himoya", "C": "Faqat tasdiqlangan himoya", "D": "Tasdiqlangan va qisman himoya"}, "ans": "C", "note": "Faqat dalil bilan tasdiqlangan himoya hisobga olinadi."}, {"id": 33, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Suhbat uchun qayer eng mos?", "options": {"A": "Hech kim kirmaydigan va eshitmaydigan alohida xona", "B": "Tajovuzkor yoki yaqinlari bor xona", "C": "Direktor xonasi, o‘qituvchilar oldida", "D": "Odamlar tez-tez o‘tib turadigan yo‘lak"}, "ans": "A", "note": "Maxfiylik va xavfsizlik asosiy shart."}, {"id": 34, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Qayta travmalashtirish ko‘pincha qanday yuz beradi?", "options": {"A": "Bilmasdan, odatiy ish jarayonida", "B": "Odatda ataylab, yomon niyat bilan", "C": "Malakali xodim ishida yuz bermaydi", "D": "Odatda sud majlisida, so‘roqda"}, "ans": "A", "note": "Tizimli/ehtiyotsiz amaliyotlar sabab bo‘ladi."}, {"id": 35, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Travmaga sezgir suhbatda qanday xatodan qochish kerak?", "options": {"A": "Mijozning tezligini hurmat qilish", "B": "Og‘ir voqeani sababsiz bir necha marta qayta so‘rash", "C": "Tanaffus taklif etish", "D": "Chiqish yo‘li va xavfsizlikni tushuntirish"}, "ans": "B", "note": "Takroriy so‘rov qayta travmalashtiradi."}, {"id": 36, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Maxfiylik qoidasi qachon istisno qilinishi mumkin?", "options": {"A": "Har qanday qiziquvchanlikda", "B": "Hayot yoki sog‘likka bevosita tahdid bo‘lganda (qonun doirasida)", "C": "Hamkasblar choy ichganda", "D": "Hujjatni tezroq yopish uchun"}, "ans": "B", "note": "Himoya majburiyati maxfiylik chegarasini belgilaydi."}, {"id": 37, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Suhbat boshida mijozga nima tushuntirilishi kerak?", "options": {"A": "Ma’lumotlar qanday ishlatilishi va cheklovlari", "B": "Mutaxassisning shaxsiy muammolari", "C": "Boshqa mijozlarning ishi", "D": "Rasmiy tahdidlar"}, "ans": "A", "note": "Ongli rozilik va shaffoflik ishonchni oshiradi."}, {"id": 38, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Agar suhbat davomida mijozda kuchli vahima boshlansa, nima qilinadi?", "options": {"A": "Savollarni tezlashtirish", "B": "Suhbatni to‘xtatib, tinchlantirish va xavfsizlikni tiklash", "C": "Xonadan chiqarib yuborish", "D": "Yozuvni majburan davom ettirish"}, "ans": "B", "note": "Barqarorlashtirish birlamchi."}, {"id": 39, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Audio/video yozuv olishdan oldin nima talab etiladi?", "options": {"A": "Hech narsa, odatiy tartib", "B": "Vakolatli rozilik va huquqiy asos", "C": "Faqat qo‘shnining fikri", "D": "Yozuvni ijtimoiy tarmoqqa joylash"}, "ans": "B", "note": "Huquqiy va etik me’yorlarga rioya qilinadi."}, {"id": 40, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Tarjimon jalb qilinganda qanday talab qo‘yiladi?", "options": {"A": "Oiladagi voyaga yetmagan bolani tarjimon qilish", "B": "Neytral, maxfiylikka rioya qiluvchi mutaxassisni jalb qilish", "C": "Zo‘ravonlikda gumonlangan shaxsni jalb qilish", "D": "Tarjimasiz taxmin qilish"}, "ans": "B", "note": "Bola tarjimon sifatida ishlatilmaydi."}, {"id": 41, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Suhbat xonasida o‘tirish tartibi qanday bo‘lgani ma’qul?", "options": {"A": "Eshikni to‘sib qo‘yuvchi holat", "B": "Mijoz o‘zini qamalgan his qilmaydigan, chiqish ochiq holat", "C": "Yuzma-yuz bosimli yaqin masofa", "D": "Qorong‘i burchak"}, "ans": "B", "note": "Psixologik xavfsizlik muhim."}, {"id": 42, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "«Yopiq savollar» va «ochiq savollar» muvozanati nimaga xizmat qiladi?", "options": {"A": "Mijozni chalg‘itishga", "B": "Aniq faktlar va erkin hikoyani birlashtirishga", "C": "Suhbatni cho‘zishga", "D": "Dalillarni yashirishga"}, "ans": "B", "note": "Tuzilgan va erkin ma’lumot olish imkonini beradi."}, {"id": 43, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Mijoz rad etgan savolga munosabat qanday bo‘lishi kerak?", "options": {"A": "Bosim bilan majburlash", "B": "Hurmat bilan qabul qilish va muqobil yo‘l izlash", "C": "G‘azablanish", "D": "Hujjatga «inkor etdi» deb yozish"}, "ans": "B", "note": "Avtonomiya va xavfsizlik saqlanadi."}, {"id": 44, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Suhbatdan keyingi qaydlar qanday yuritilishi lozim?", "options": {"A": "Emotsional laqablar bilan", "B": "Neytral, aniq, dalil va manbaga tayangan holda", "C": "Xotiraga tayanib oylar o‘tib", "D": "Begona shaxslar stolida"}, "ans": "B", "note": "Kasbiy hujjatlashtirish standarti."}, {"id": 45, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Telefon orqali birlamchi murojaatda maxfiylik qanday ta’minlanadi?", "options": {"A": "Baland ovozda umumiy xonada gaplashish", "B": "Shaxsiy ma’lumotlarni faqat zarur hajmda va xavfsiz muhitda so‘rash", "C": "Har kimning ismini yozib olish", "D": "Suhbatni yozib olib tarqatish"}, "ans": "B", "note": "Ma’lumotlar minimallashtiriladi."}, {"id": 46, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Ota-ona va bola suhbatini alohida o‘tkazish nima uchun kerak?", "options": {"A": "Vaqtni ko‘paytirish uchun", "B": "Bola o‘z fikrini qo‘rqmasdan aytishi uchun", "C": "Ota-onani jazolash uchun", "D": "Qoidalarni buzish uchun"}, "ans": "B", "note": "Mustaqil ovoz va xavfsizlikni ta’minlaydi."}, {"id": 47, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Suhbatda «nima uchun buni qilding?» savoli qanday ta’sir qiladi?", "options": {"A": "Har doim yordam beradi", "B": "Ko‘pincha ayblov va himoya reaksiyasini chaqiradi", "C": "Muammoni darhol hal qiladi", "D": "Hech qanday ta’sir qilmaydi"}, "ans": "B", "note": "Ayblovchi ohang muloqotni to‘sadi."}, {"id": 48, "section": "III bo‘lim. Suhbat muhiti, maxfiylik va qayta travmalashtirishning oldini olish", "q": "Madaniy kamtarlik (cultural humility) suhbatda nimani bildiradi?", "options": {"A": "Barcha madaniyatlarni bir xil deb bilish", "B": "Doimiy o‘z-o‘zini tanqidiy tahlil qilish va o‘rganish", "C": "O‘z madaniyatini ustun qo‘yish", "D": "Savol bermaslik"}, "ans": "B", "note": "Madaniy farqlarga ochiq va ehtiyotkor munosabat."}, {"id": 49, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Superviziyaning amaliy maqsadi nimadan iborat?", "options": {"A": "Faqat xatolarni hujjatda qayd etish", "B": "Xatoni topish bilan birga qarorlar shakllanishini tahlil qilish", "C": "Xizmat rejasini xodim o‘rniga tuzib berish", "D": "Shikoyatlarni xodim nomidan hal qilish"}, "ans": "B", "note": "Qaror mantiqi va refleksiya tahlil qilinadi."}, {"id": 50, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasini tuzishda qaysi yondashuv to‘g‘ri?", "options": {"A": "Shablon bo‘yicha qisman moslashtirish", "B": "Mutaxassis tuzib, keyin ko‘rsatma berish", "C": "Tayyor rejani taqdim etish", "D": "Shaxs fikrini hisobga olib, real imkoniyatlarga moslashtirish"}, "ans": "D", "note": "Ishtirokchilik va real resurslar uyg‘unligi."}, {"id": 51, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Guruh superviziyasining asosiy afzalligi nimada?", "options": {"A": "Ish hajmini kamaytirmasdan faqat tanqid qilish", "B": "Turli tajribalar asosida ko‘r nuqtalarni aniqlash", "C": "Hujjatlarni imzolamaslik", "D": "Mas’uliyatni yo‘qotish"}, "ans": "B", "note": "Kollektiv tahlil qaror sifatini oshiradi."}, {"id": 52, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Individual superviziyada «ko‘r nuqta» (blind spot) deganda nima tushuniladi?", "options": {"A": "Xodim ko‘rmay qolgan xavf yoki o‘zining emotsional ta’siri", "B": "Xonadagi yorug‘lik yetishmasligi", "C": "Kompyuter monitori o‘chishi", "D": "Arxivdagi chang"}, "ans": "A", "note": "Refleksiya orqali anglanadigan yashirin omil."}, {"id": 53, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasida qaysi element albatta bo‘lishi kerak?", "options": {"A": "Faqat umumiy tilaklar", "B": "Aniq harakatlar, mas’ullar, muddatlar va favqulodda aloqalar", "C": "Taxminiy va’dalar", "D": "Yashirin kodlar"}, "ans": "B", "note": "Amaliy bajariluvchanlik mezonlari."}, {"id": 54, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Supervizor va xodim o‘rtasidagi chegara qanday saqlanadi?", "options": {"A": "Do‘stona munosabatni rasmiy javobgarlikdan ustun qo‘yib", "B": "Professional qo‘llab-quvvatlash va hisobdorlik muvozanatida", "C": "Mutlaqo muloqot qilmay", "D": "Faqat buyruq berib"}, "ans": "B", "note": "Kasbiy chegara va ishonch muhim."}, {"id": 55, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasini qayta ko‘rib chiqish qachon zarur?", "options": {"A": "Hech qachon", "B": "Holat, xatar darajasi yoki resurslar o‘zgarganda", "C": "Faqat 5 yilda bir marta", "D": "Mijoz murojaati tugagach darhol"}, "ans": "B", "note": "Dinamik jarayon sifatida yangilanadi."}, {"id": 56, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Keys-konferensiyada ma’lumot almashish qanday bo‘ladi?", "options": {"A": "Tasodifiy va cheklovsiz", "B": "Maqsadga muvofiq va maxfiylik qoidalariga rioya qilgan holda", "C": "Ommaviy guruhlarda", "D": "Hujjatsiz og‘zaki"}, "ans": "B", "note": "Vakolatli doirada tahlil qilinadi."}, {"id": 57, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xodimda emotsional charchash (burnout) belgilarini supervizor qanday payqaydi?", "options": {"A": "Befarqlik, kinizm, charchoq va qarorlarda ikkilanish orqali", "B": "Tezroq ishlash orqali", "C": "Ko‘proq dam olish orqali", "D": "Hisobotlarni ko‘paytirish orqali"}, "ans": "A", "note": "Erta aniqlash xatolarning oldini oladi."}, {"id": 58, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasida «ishonchli shaxs» (safe contact) kim?", "options": {"A": "Tasodifiy o‘tkinchi", "B": "Mijoz tanlagan va xavfsizligi tekshirilgan yaqin/mutaxassis", "C": "Zo‘ravonlikda gumonlangan shaxs", "D": "Noma’lum raqam"}, "ans": "B", "note": "Favqulodda tayanch nuqtasi."}, {"id": 59, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Superviziyada qarorlar mantiqini tekshirish nimani aniqlaydi?", "options": {"A": "Qaysi dalil yetishmayotgani va qanday taxmin ustun kelganini", "B": "Xodimning yozuv tezligini", "C": "Xona haroratini", "D": "Kiyim uslubini"}, "ans": "A", "note": "Dalil-taxmin muvozanatini tekshiradi."}, {"id": 60, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasini «faqat qog‘ozda» qoldirish nimaga olib keladi?", "options": {"A": "Xavfsizlikning ortishiga", "B": "Inqiroz paytida reja ishlamay qolishiga", "C": "Byudjet tejalishiga", "D": "Hisobotlarning kamayishiga"}, "ans": "B", "note": "Amaliy mashq qilinmagan reja samarasiz."}, {"id": 61, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Birgalikda tuzilgan xavfsizlik rejasida bolaning roli qanday?", "options": {"A": "Umumiy e’tiborsiz qoldiriladi", "B": "Yoshiga mos darajada eshitiladi va jalb qilinadi", "C": "Hamma qarorni bola chiqaradi", "D": "Faqat kuzatuvchi"}, "ans": "B", "note": "Ishtirok huquqi yoshga moslashtiriladi."}, {"id": 62, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Superviziyada «+1 va -1» kabi qarama-qarshi omillar qanday baholanadi?", "options": {"A": "Avtomatik bekor qilinib, dalil bilan qayta tekshiriladi", "B": "Har doim ijobiy hisoblanadi", "C": "Har doim salbiy hisoblanadi", "D": "O‘chirib tashlanadi"}, "ans": "A", "note": "Qarama-qarshi omillar tahliliy tekshiruvni talab qiladi."}, {"id": 63, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Xavfsizlik rejasida favqulodda raqamlar qanday bo‘lishi kerak?", "options": {"A": "Qiyin topiladigan faylda", "B": "Aniq, dolzarb va oson foydalaniladigan shaklda", "C": "Faqat xodimning xotirasida", "D": "Eskirgan ma’lumotnoma bilan"}, "ans": "B", "note": "Tezkor murojaat imkoniyati."}, {"id": 64, "section": "IV bo‘lim. Superviziyalar, qarorlar tahlili va xavfsizlik rejalari", "q": "Superviziyadan keyin qanday natija kutiladi?", "options": {"A": "Aniq keyingi qadamlar va nazorat muddati", "B": "Hech qanday o‘zgarishsiz davom etish", "C": "Xodimni ishdan bo‘shatish", "D": "Keysni yashirish"}, "ans": "A", "note": "Harakatga yo‘naltirilgan xulosa."}, {"id": 65, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Shaxsning o‘zi aytmagan bo‘lsa, «Oila mahalladan uyalayotgani uchun yordam olmayapti» qanday belgilanadi?", "options": {"A": "M — oila a’zosi bildirgan ma’lumot", "B": "M — manbasi ko‘rsatilgan ma’lumot", "C": "K — bevosita kuzatuv", "D": "T — tekshirilishi kerak bo‘lgan taxmin"}, "ans": "D", "note": "Tasdiqlanmagan sabab — T (taxmin)."}, {"id": 66, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Ichkilik ishsizlikka, ishsizlik stressga, stress yana ichkilikka olib kelsa, to‘g‘ri aralashuv qaysi?", "options": {"A": "Faqat davolashga yuborish", "B": "Faqat ishga joylashtirish", "C": "Avval o‘smirni maktabga qaytarish", "D": "Aylanma doirani davolash va bandlik bilan parallel buzish"}, "ans": "D", "note": "Ikki tomonlama parallel aralashuv zanjirni uzadi."}, {"id": 67, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "«K» (kuzatuv) belgisi qaysi holatga mos keladi?", "options": {"A": "Mutaxassis bevosita ko‘rgan va qayd etgan faktga", "B": "Mijozning tushiga", "C": "Eshitilgan mish-mishga", "D": "Taxminiy bashoratga"}, "ans": "A", "note": "Bevosita kuzatilgan holat."}, {"id": 68, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "«M» belgili ma’lumotda nima aniq bo‘lishi kerak?", "options": {"A": "Manba (kimdan olingani) va sana/kontekst", "B": "Faqat emotsional xulosa", "C": "Yashirin taxmin", "D": "Anonim shior"}, "ans": "A", "note": "Manba ko‘rsatilgan ma’lumot."}, {"id": 69, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Manfaatlar to‘qnashuvi yuzaga kelganda ijtimoiy xodim nima qiladi?", "options": {"A": "Yashirib ishni davom ettiradi", "B": "Darhol ma’lum qiladi va zarur hollarda ishdan chetlashadi", "C": "Mijozdan pul oladi", "D": "Hujjatni o‘zgartiradi"}, "ans": "B", "note": "Etik shaffoflik va xolislik."}, {"id": 70, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Kamsitishning oldini olish tamoyili nimani talab qiladi?", "options": {"A": "Teng imkoniyat va xolis xizmat ko‘rsatishni", "B": "Tanlab yordam berishni", "C": "Ijtimoiy maqomga qarab kamsitishni", "D": "Qoidalarni buzishni"}, "ans": "A", "note": "Kamsitmaslik kasbiy etika asosi."}, {"id": 71, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Mijozni «diagnoz» yoki «tamg‘a» bilan atash nima uchun noto‘g‘ri?", "options": {"A": "Hujjat qisqaradi", "B": "Stigmatizatsiya kuchayadi va real ehtiyoj ko‘rinmay qoladi", "C": "Ish tezlashadi", "D": "Byudjet ortadi"}, "ans": "B", "note": "Tamg‘alash ishonchni yo‘qotadi."}, {"id": 72, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Taxmin (T) ni faktga aylantirish uchun nima kerak?", "options": {"A": "Vaqt o‘tishini kutish", "B": "Tekshiruv, suhbat, hujjat yoki vakolatli manba bilan tasdiqlash", "C": "Ko‘pchilikning fikri", "D": "Taxminni takrorlash"}, "ans": "B", "note": "Verifikatsiya talab etiladi."}, {"id": 73, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Dual/kompleks muammolarda (masalan, qaramlik + ishsizlik) ketma-ketlik qanday tanlanadi?", "options": {"A": "Bir yo‘nalishni unutib, ikkinchisini kutish", "B": "Xavfsizlikni birinchi qo‘yib, muvofiqlashtirilgan parallel reja", "C": "Hech qanday reja tuzmaslik", "D": "Faqat bitta mas’ulga yuklash"}, "ans": "B", "note": "Ko‘p omilli aralashuv."}, {"id": 74, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Mijozning o‘zini boshqarish (self-determination) huquqi nimani bildiradi?", "options": {"A": "Qonun va xavfsizlik doirasida o‘z hayoti bo‘yicha qaror qatnashuvi", "B": "Mutaxassisning to‘liq voz kechishi", "C": "Xavfni e’tiborsiz qoldirish", "D": "Majburiyatsizlik"}, "ans": "A", "note": "Cheklovlar faqat himoya zaruratida qo‘llanadi."}, {"id": 75, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Hujjatdagi noaniqlikni tuzatishning to‘g‘ri yo‘li qanday?", "options": {"A": "O‘chirib tashlash yoki soxtalashtirish", "B": "Aniqlashtiruvchi izoh va yangi tekshiruv bilan to‘ldirish", "C": "E’tiborsiz qoldirish", "D": "Boshqa shaxsga yuklash"}, "ans": "B", "note": "Hujjat yaxlitligi va halolligi."}, {"id": 76, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Xizmat ko‘rsatishni tugatish (closure) bosqichida nima muhim?", "options": {"A": "To‘satdan aloqani uzish", "B": "Natijani baholash, davomiy tayanchni belgilash va hujjatlashtirish", "C": "Qayta murojaatni taqiqlash", "D": "Xulosa yozmaslik"}, "ans": "B", "note": "Xavfsiz yakunlash."}, {"id": 77, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Ijtimoiy tarmoqlarda keys tafsilotlarini ulashish qanday baholanadi?", "options": {"A": "Agar rasm kesilsa, ruxsat etiladi", "B": "Etik va huquqiy jihatdan qat’iyan nomaqbul", "C": "Faqat kechqurun mumkin", "D": "Ijodiy maqsadda bo‘lsa, joiz"}, "ans": "B", "note": "Maxfiylik buzilishi."}, {"id": 78, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Dalil va talqin o‘rtasidagi farqni saqlash nimaga yordam beradi?", "options": {"A": "Xolislik va asoslangan qaror qabul qilishga", "B": "Hisobotni uzaytirishga", "C": "Bahslarni ko‘paytirishga", "D": "Mas’uliyatdan qochishga"}, "ans": "A", "note": "Kasbiy asoslanganlik."}, {"id": 79, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Oilaviy inqirozda moliyaviy va psixologik yordamni birlashtirish sababi nima?", "options": {"A": "Resurslarni bir joyga jamlash", "B": "Moddiy va ruhiy barqarorlik bir-birini qo‘llab-quvvatlashi", "C": "Hujjatni kamaytirish", "D": "Tekshiruvni kechiktirish"}, "ans": "B", "note": "Kompleks qo‘llab-quvvatlash."}, {"id": 80, "section": "V bo‘lim. Kasbiy etika, dalillar/taxminlar (M/K/T) va tizimli aralashuv", "q": "Kasbiy etika kodeksining asosiy vazifasi nima?", "options": {"A": "Xodimni jazolash", "B": "Qadriyatlar, mas’uliyat va qaror mezonlarini belgilash", "C": "Hisobot shablonini almashtirish", "D": "Mijozni cheklash"}, "ans": "B", "note": "Etik kompas vazifasini bajaradi."}];
+    const STORAGE_KEY = "ijtimoiy_ish_80_test_results_v1";
+
+    let session = null;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function classifyScore(pct) {
+      if (pct >= 100) return { label: "Oltin (100%)", cls: "pill-gold", box: "tier-gold", desc: "Mukammal natija! Barcha savollar to‘g‘ri bajarildi." };
+      if (pct > 80)  return { label: "Yaxshi (Och yashil)", cls: "pill-lightgreen", box: "tier-lightgreen", desc: "Yuqori ko‘rsatkich. Metodika yaxshi o‘zlashtirilgan." };
+      if (pct >= 60) return { label: "O‘rta (Sariq)", cls: "pill-yellow", box: "tier-yellow", desc: "Qoniqarli natija. Ayrim bo‘limlarni takrorlash tavsiya etiladi." };
+      return { label: "Yomon (Qizil)", cls: "pill-red", box: "tier-red", desc: "Past natija. Supervizor bilan qayta tayyorlov tavsiya etiladi." };
+    }
+
+    function startQuiz(e) {
+      e.preventDefault();
+      const name = document.getElementById("empName").value.trim();
+      if (!name) return alert("Ismni kiritish majburiy!");
+      const dept = document.getElementById("empDept").value.trim() || "Ko‘rsatilmagan";
+      const count = parseInt(document.getElementById("qCount").value, 10);
+      const shuffleOpts = document.getElementById("shuffleOpts").value === "yes";
+
+      const picked = shuffle(RAW_QUESTIONS).slice(0, Math.min(count, RAW_QUESTIONS.length)).map(q => {
+        const keys = ["A", "B", "C", "D"];
+        const order = shuffleOpts ? shuffle(keys) : keys;
+        return {
+          ...q,
+          order,
+          selectedKey: null
+        };
+      });
+
+      session = {
+        name,
+        dept,
+        startedAt: new Date().toISOString(),
+        index: 0,
+        items: picked
+      };
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("leaderboardScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      document.getElementById("activeEmpLabel").textContent = `Xodim: ${name}`;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = session.items[session.index];
+      const total = session.items.length;
+      document.getElementById("qSection").textContent = item.section;
+      document.getElementById("qCounter").textContent = `Savol ${session.index + 1} / ${total}`;
+      document.getElementById("progressBar").style.width = `${((session.index + 1) / total) * 100}%`;
+      document.getElementById("qText").textContent = `${session.index + 1}. ${item.q}`;
+
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+
+      const answered = item.selectedKey !== null;
+      item.order.forEach((origKey, idx) => {
+        const dispLetter = ["A", "B", "C", "D"][idx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.disabled = answered;
+        btn.innerHTML = `<strong>${dispLetter})</strong> <span>${item.options[origKey]}</span>`;
+
+        if (answered) {
+          if (origKey === item.ans && item.selectedKey === item.ans) {
+            btn.classList.add("correct");
+          } else if (origKey === item.selectedKey && item.selectedKey !== item.ans) {
+            btn.classList.add("wrong");
+          } else if (origKey === item.ans && item.selectedKey !== item.ans) {
+            btn.classList.add("reveal-correct");
+          }
+        }
+
+        btn.onclick = () => selectAnswer(origKey);
+        box.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedbackBox");
+      if (answered) {
+        const ok = item.selectedKey === item.ans;
+        fb.className = `feedback show ${ok ? "ok" : "err"}`;
+        fb.innerHTML = ok
+          ? `<strong>To‘g‘ri javob (Yashil)!</strong> ${item.note || ""}`
+          : `<strong>Noto‘g‘ri javob (Qizil).</strong> To‘g‘ri javob <strong>${item.ans})</strong> ko‘k fonda ajratildi. ${item.note || ""}`;
+      } else {
+        fb.className = "feedback";
+        fb.innerHTML = "";
+      }
+
+      document.getElementById("prevBtn").disabled = session.index === 0;
+      const isLast = session.index === total - 1;
+      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
+      document.getElementById("finishBtn").classList.toggle("hidden", !isLast);
+    }
+
+    function selectAnswer(origKey) {
+      const item = session.items[session.index];
+      if (item.selectedKey !== null) return;
+      item.selectedKey = origKey;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (session && session.index > 0) {
+        session.index--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (session && session.index < session.items.length - 1) {
+        session.index++;
+        renderQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      const total = session.items.length;
+      const correct = session.items.filter(i => i.selectedKey === i.ans).length;
+      const pct = Math.round((correct / total) * 1000) / 10;
+      const tier = classifyScore(pct);
+
+      const record = {
+        id: Date.now(),
+        name: session.name,
+        dept: session.dept,
+        correct,
+        total,
+        pct,
+        tierLabel: tier.label,
+        tierClass: tier.cls,
+        date: new Date().toLocaleString("uz-UZ")
+      };
+
+      const all = loadResults();
+      all.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const tBox = document.getElementById("tierBox");
+      tBox.className = `tier-box ${tier.box}`;
+      tBox.innerHTML = `<div style="font-size:1.6rem; font-weight:800;">${pct}% — ${tier.label}</div><p style="margin:6px 0 0;">${tier.desc}</p>`;
+
+      document.getElementById("resName").textContent = `${record.name} (${record.dept})`;
+      document.getElementById("resScore").textContent = `${correct} / ${total} ta to‘g‘ri`;
+      renderLeaderboard();
+      document.getElementById("leaderboardScreen").classList.remove("hidden");
+    }
+
+    function loadResults() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function renderLeaderboard() {
+      const rows = loadResults();
+      const tbody = document.getElementById("leaderBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">Hozircha natijalar yo‘q.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td>${escapeHtml(r.dept)}</td>
+          <td>${r.correct} / ${r.total}</td>
+          <td><strong>${r.pct}%</strong></td>
+          <td><span class="pill ${r.tierClass}">${escapeHtml(r.tierLabel)}</span></td>
+          <td>${escapeHtml(r.date)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function showLeaderboardView() {
+      renderLeaderboard();
+      document.getElementById("leaderboardScreen").classList.remove("hidden");
+      document.getElementById("leaderboardScreen").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetToStart() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("empName").value = "";
+      document.getElementById("empName").focus();
+    }
+
+    function clearResults() {
+      if (!confirm("Barcha saqlangan natijalarni o‘chirmoqchimisiz?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderLeaderboard();
+    }
+
+    function downloadCSV() {
+      const rows = loadResults();
+      if (!rows.length) return alert("Yuklab olish uchun natijalar mavjud emas.");
+      const header = ["Tartib", "Xodim", "Bolim", "Togri", "Jami", "Foiz", "Holat", "Sana"];
+      const lines = [header.join(",")];
+      rows.forEach((r, i) => {
+        const vals = [i+1, r.name, r.dept, r.correct, r.total, r.pct, r.tierLabel, r.date]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "test_natijalari.csv");
+    }
+
+    function downloadJSON() {
+      const rows = loadResults();
+      if (!rows.length) return alert("Yuklab olish uchun natijalar mavjud emas.");
+      const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
+      triggerDownload(blob, "test_natijalari.json");
+    }
+
+    function triggerDownload(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Lightweight QR-like visual matrix / URL encoder fallback (draws deterministic scannable-style pattern or external QR if online)
+    function openQrModal() {
+      const inp = document.getElementById("qrUrlInput");
+      if (!inp.value) {
+        inp.value = window.location.href.startsWith("http") ? window.location.href : "https://your-domain.uz/ijtimoiy_ish_80_test.html";
+      }
+      document.getElementById("qrModal").classList.add("open");
+      renderQR();
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    function renderQR() {
+      const url = document.getElementById("qrUrlInput").value.trim() || "https://example.com";
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // Try loading standard QR image from quickchart/goqr if online, while always drawing local fallback first
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.onerror = () => drawLocalMatrix(ctx, canvas.width, url);
+      drawLocalMatrix(ctx, canvas.width, url);
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+    }
+
+    function drawLocalMatrix(ctx, size, text) {
+      const n = 25;
+      const cell = Math.floor(size / n);
+      const pad = Math.floor((size - cell * n) / 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#0f172a";
+
+      const drawFinder = (gx, gy) => {
+        for (let y = 0; y < 7; y++) {
+          for (let x = 0; x < 7; x++) {
+            const border = x === 0 || x === 6 || y === 0 || y === 6;
+            const center = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+            if (border || center) {
+              ctx.fillRect(pad + (gx + x) * cell, pad + (gy + y) * cell, cell, cell);
+            }
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(n - 7, 0);
+      drawFinder(0, n - 7);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const inFinder = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
+          if (inFinder) continue;
+          const v = ((hash ^ (x * 73856093) ^ (y * 19349663)) >>> ((x + y) % 16)) & 1;
+          if (v) ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+        }
+      }
+    }
+
+    function downloadQR() {
+      const canvas = document.getElementById("qrCanvas");
+      canvas.toBlob(b => { if (b) triggerDownload(b, "test_qr_kod.png"); });
+    }
+
+    renderLeaderboard();
+  </script>
+</body>
+</html>
