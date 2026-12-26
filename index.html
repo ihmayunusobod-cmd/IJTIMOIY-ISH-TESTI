@@ -494,7 +494,14 @@
       const all = loadResults();
       all.unshift(record);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-
+sendResultToSheet({
+  timestamp: record.date,
+  fio: record.name,
+  department: record.dept,
+  correct: correct,
+  total: total
+});
+      
       document.getElementById("quizScreen").classList.add("hidden");
       document.getElementById("resultScreen").classList.remove("hidden");
 
@@ -507,6 +514,18 @@
       renderLeaderboard();
       document.getElementById("leaderboardScreen").classList.remove("hidden");
     }
+const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby8s81YOdJrff1lwiKSDeqHDhw_L0eJIdWZZMur-FJcEaEsk4IL-NPtFmrUU8TaYopB/exec";
+
+function sendResultToSheet(payload) {
+  if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("BU_YERGA")) return;
+
+  fetch(SHEET_WEBHOOK_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).catch((err) => console.error("Sheet yuborish xatosi:", err));
+}
 
     function loadResults() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
