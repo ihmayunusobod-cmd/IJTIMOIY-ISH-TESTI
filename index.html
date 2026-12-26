@@ -517,9 +517,9 @@ sendResultToSheet({
 const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby8s81YOdJrff1lwiKSDeqHDhw_L0eJIdWZZMur-FJcEaEsk4IL-NPtFmrUU8TaYopB/exec";
 
 function sendResultToSheet(payload) {
-  if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("BU_YERGA")) return;
+  if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.includes("https://script.google.com/macros/s/AKfycbzAVHfypezRwBApIgPEkJBd6eQZgtIk22uWWO_TRiI9NvVZvUehfLKlYbap0O-I8tnTBA/exec")) return;
 
-  fetch(SHEET_WEBHOOK_URL, {
+  fetch(SHEET_WEBHOOK_URL, {https://script.google.com/macros/s/AKfycbzAVHfypezRwBApIgPEkJBd6eQZgtIk22uWWO_TRiI9NvVZvUehfLKlYbap0O-I8tnTBA/exec
     method: "POST",
     mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
